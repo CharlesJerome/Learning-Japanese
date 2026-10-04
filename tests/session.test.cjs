@@ -7,6 +7,21 @@ const window={};
 vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../dist/practice-session.js'),'utf8'),{window});
 const Session=window.NihongoPracticeSession;
 
+test('mixed lesson queues preserve source keys and resume at the first unpractised card',()=>{
+ const queue=new window.NihongoCardQueue(['hira-0:1','n5-greeting:3','hira-0:1','hira-k:4'],'Today','today',['hira-0:1']);
+ assert.equal(queue.length,3);
+ assert.equal(queue.key,'n5-greeting:3');
+ assert.equal(queue.lessonId,'n5-greeting');
+ assert.equal(queue.sourceIndex,3);
+ assert.equal(queue.complete(),true);
+ assert.equal(queue.complete(),false);
+ queue.move(1);assert.equal(queue.key,'hira-k:4');
+ queue.move(1);assert.equal(queue.key,'hira-k:4');
+ queue.move(-1);queue.move(-1);queue.move(-1);assert.equal(queue.key,'hira-0:1');
+ assert.equal(queue.done,true);
+ assert.throws(()=>new window.NihongoCardQueue([]));
+});
+
 test('15 turns cycle original cards and explicitly identify review without creating new saved keys',()=>{
  const s=new Session('hira-0',5),keys=[];
  for(let index=0;index<15;index++){

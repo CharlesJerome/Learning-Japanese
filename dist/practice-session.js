@@ -37,4 +37,24 @@
     }
   }
   window.NihongoPracticeSession = PracticeSession;
+  class CardQueue {
+    constructor(keys, title, origin, completedKeys = []) {
+      this.keys = [...new Set(keys)];
+      if (!this.keys.length) throw new Error('Choose at least one practice card.');
+      this.queueTitle = title; this.queueOrigin = origin;
+      this.length = this.keys.length;
+      const known = new Set(completedKeys);
+      this.completed = new Set(this.keys.flatMap((key, i) => known.has(key) ? [i] : []));
+      const next = this.keys.findIndex(key => !known.has(key));
+      this.index = next < 0 ? 0 : next;
+    }
+    get key() { return this.keys[this.index]; }
+    get lessonId() { return this.key.slice(0, this.key.lastIndexOf(':')); }
+    get sourceIndex() { return Number(this.key.slice(this.key.lastIndexOf(':') + 1)); }
+    get isReview() { return false; }
+    get done() { return this.completed.has(this.index); }
+    complete() { const fresh = !this.done; this.completed.add(this.index); return fresh; }
+    move(step) { this.index = Math.max(0, Math.min(this.length - 1, this.index + step)); }
+  }
+  window.NihongoCardQueue = CardQueue;
 })();

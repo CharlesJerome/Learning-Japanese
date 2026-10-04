@@ -2,9 +2,12 @@
 
 Japanese listening and speaking practice with English and Burmese guidance. Made by Charles.
 
-[Open the website](https://nihongo-step-by-step-mm.zinmimilatt19.chatgpt.site)
+[Open the website](https://learningwithcharles.com)
 
 ## Learning features
+
+- **Today’s practice** creates a stable daily plan of 15 distinct listening cards, combining new cards, due reviews and past mistakes. Available categories fill any shortfall. One first answer or answer reveal counts as practice; it is not a mastery score.
+- **Review my mistakes** keeps first-attempt errors until a fresh independent correct answer. Successful reviews use 1/3/7/14/30-day intervals; seeing help or correcting an earlier miss does not erase that miss.
 
 - 48 practice sets with 15 cards each: basic hiragana/katakana, N5/N4 practice and selected N3 phrases. Existing card keys stay stable so saved progress is not lost.
 - Listening quizzes, slower playback, Japanese voice selection, recording and self-comparison.
@@ -23,11 +26,13 @@ Supabase Auth provides email/password login. Supabase row-level security limits 
 
 Public signup is enabled in the website. Resend has verified `auth.learningwithcharles.com`, and custom SMTP is saved in Supabase with `no-reply@auth.learningwithcharles.com` as the sender. The secret remains in Supabase, never in this repository. Email confirmation remains required.
 
-The application continues to run at the published `chatgpt.site` URL. Purchasing the email domain does not move the website. Supabase's Site URL and redirect allowlist use that production URL.
+The production website is hosted on Cloudflare at `https://learningwithcharles.com/`. The GitHub `main` branch is connected to Cloudflare deployment.
 
 Before considering the account launch fully verified, complete a real signup and confirmation, sign in, request a password reset and confirm that the new password works. These inbox and password steps must be completed by the account owner. If email delivery fails, set `publicSignupReady` to `false` in `dist/config.js` and republish while investigating.
 
 `supabase/schema.sql` was already applied to the configured project; do not re-run it there. For a new project, apply it once and update the public URL/key. `supabase/validate-rls.sql` performs rollback-only isolation checks with temporary fixtures, without sending emails.
+
+Apply `supabase/learning-attempts.sql` for the daily practice and mistake-history feature. It adds the private, append-only `study_attempts` table without modifying existing progress. `supabase/validate-learning-attempts.sql` checks two-user isolation, anonymous denial and idempotent retries with rollback-only fixtures.
 
 ## Privacy, progress and offline use
 
@@ -73,7 +78,7 @@ The service binds to `127.0.0.1:8080`. Use an HTTPS reverse proxy for remote mic
 - `tests/account.test.cjs`: simulated account-switch, recovery and sync-race checks.
 - `.openai/hosting.json`: identity of the Sites-hosted copy.
 
-A GitHub push stores source; it does not publish Sites. Deploy the tested source through Sites, or serve `dist/` from another HTTPS static host and update Supabase redirects.
+Push to `https://github.com/CharlesJerome/Learning-Japanese.git` to trigger the connected Cloudflare deployment. The separate Sites copy is not updated by that push.
 
 ## Verification
 
