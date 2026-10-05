@@ -81,3 +81,16 @@ test('every published lesson and kana has a small local audio file',()=>{
  for(const text of texts){const file=c.NIHONGO_AUDIO.clips[text];assert.match(file,/^audio\/[a-f0-9]{16}\.mp3$/);const size=fs.statSync(path.join(__dirname,'../dist',file)).size;assert.ok(size>500&&size<200000,`${text}: ${size}`)}
  assert.equal(c.NIHONGO_AUDIO.clips['は'],c.NIHONGO_AUDIO.clips['ハ']);assert.equal(c.NIHONGO_AUDIO.clips['へ'],c.NIHONGO_AUDIO.clips['ヘ']);assert.notEqual(c.NIHONGO_AUDIO.clips['へ'],c.NIHONGO_AUDIO.clips['え']);
 });
+test('all grammar examples and conversation turns have published Natural Japanese clips',()=>{
+ const c={};c.window=c;vm.createContext(c);
+ for(const file of ['learning-content.js','audio-manifest.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist',file),'utf8'),c);
+ assert.equal(c.NIHONGO_AUDIO.model,'Kokoro-82M v1.0');assert.equal(c.NIHONGO_AUDIO.voice,'jf_alpha');
+ const grammar=c.NIHONGO_GRAMMAR.map(lesson=>lesson.example),turns=c.NIHONGO_DIALOGUES.flatMap(lesson=>lesson.turns);
+ assert.equal(grammar.length,10);assert.equal(turns.length,30);
+ for(const line of [...grammar,...turns]){
+  const text=line.speech||line.jp,file=c.NIHONGO_AUDIO.clips[text];
+  assert.match(file||'',/^audio\/[a-f0-9]{16}\.mp3$/,text);
+  const size=fs.statSync(path.join(__dirname,'../dist',file)).size;
+  assert.ok(size>500&&size<200000,`${text}: ${size}`);
+ }
+});

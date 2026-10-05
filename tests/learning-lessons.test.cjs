@@ -31,10 +31,10 @@ test('showing the answer consumes the attempt, so copying it cannot clear review
 });
 
 function session({stats = {}, sync = {}} = {}) {
-  const listeners = new Map(), nodes = new Map(), stopped = [], revoked = [], attempts = [], microphoneRequests = [], captures = [], translations = {};
+  const listeners = new Map(), nodes = new Map(), stopped = [], revoked = [], attempts = [], microphoneRequests = [], captures = [], translations = {}, speechCalls = [], rates = [], speechStops = [];
   let language = 'en';
   const listen = (type, listener) => { if (!listeners.has(type)) listeners.set(type, []); listeners.get(type).push(listener); };
-  function node() { return { addEventListener() {}, value: '', children: [], dataset: {}, classList: { toggle() {} }, get innerHTML() { return this.html || ''; }, set innerHTML(value) { this.html=value; this.renderCount=(this.renderCount || 0)+1; }, replaceChildren() { this.children = []; }, append(child) { this.children.push(child); }, pause() {}, load() {}, removeAttribute() {}, setAttribute() {}, focus() {}, querySelector() { return null; } }; }
+  function node() { const events=new Map(); return { addEventListener(type, callback) { if(!events.has(type))events.set(type,[]);events.get(type).push(callback); }, fire(type) { for(const callback of events.get(type)||[])callback({target:this}); }, value: '', children: [], dataset: {}, classList: { toggle() {} }, get innerHTML() { return this.html || ''; }, set innerHTML(value) { this.html=value; this.renderCount=(this.renderCount || 0)+1; }, replaceChildren() { this.children = []; }, append(child) { this.children.push(child); }, pause() {}, load() {}, removeAttribute() {}, setAttribute() {}, focus() {}, querySelector() { return null; } }; }
   const get = id => { if (!nodes.has(id)) nodes.set(id, node()); return nodes.get(id); };
   const document = { readyState: 'complete', hidden: false, addEventListener: listen, getElementById: get, createElement: node };
   class Capture {
@@ -49,7 +49,8 @@ function session({stats = {}, sync = {}} = {}) {
     addEventListener: listen,
     NihongoI18n: { register(values) { Object.assign(translations, values); }, get() { return language; }, t(key, params = {}) { return (translations[key]?.[language] || key).replace(/\{(\w+)\}/g, (_, name) => params[name] ?? ''); } },
     MediaRecorder: Capture,
-    NihongoSpeech: class { stop() {} setRate() {} play() {} },
+    speechSynthesis: { getVoices() { return [{name:'Kyoko',voiceURI:'kyoko',lang:'ja-JP'},{name:'Eddy',voiceURI:'eddy',lang:'ja-JP'}]; } },
+    NihongoSpeech: class { stop() { speechStops.push(true); } setRate(rate) { rates.push(rate); } play(text,options) { speechCalls.push({text,options}); } },
     NIHONGO_GRAMMAR: [{ id: 'identity', level: 'N5', title: { en: 'Identity', my: 'မိတ်ဆက်ခြင်း' }, explanation: { en: 'A polite statement.' }, pattern: 'A は B です。', example: { jp: '私は学生です。', reading: 'わたしは がくせいです。', meaning: { en: 'I am a student.' } }, exercise: { prompt: { en: 'Build the sentence.' }, tokens: ['私', 'は', '先生', 'です。'], answer: '私は先生です。' } }],
     NIHONGO_DIALOGUES: [{ id: 'greeting', level: 'N5', title: { en: 'Greeting' }, goal: { en: 'Say hello' }, turns: [
       { role: 'partner', jp: 'こんにちは。', reading: 'こんにちは。', meaning: { en: 'Hello.' } },
@@ -69,7 +70,7 @@ function session({stats = {}, sync = {}} = {}) {
   });
   const incoming = () => ({ getTracks() { return [{ stop() { stopped.push(true); } }]; } });
   window.NihongoLessons.openConversation('greeting'); get('conversation-next').onclick();
-  return { get, window, dispatch, incoming, stopped, revoked, attempts, microphoneRequests, captures,
+  return { get, window, dispatch, incoming, stopped, revoked, attempts, microphoneRequests, captures, speechCalls, rates, speechStops,
     setHidden(value) { document.hidden=value; dispatch('visibilitychange'); },
     setLanguage(value) { language=value; dispatch('languagechange'); },
     setSync(value) { Object.assign(sync,value); dispatch('learningchange',snapshot()); }
@@ -212,4 +213,63 @@ test('history sync reports pending and device-only failures without rebuilding a
   assert.equal(app.captures[0].state,'recording');
   assert.equal(app.attempts.length,0);
   app.dispatch('pagehide');
+});
+
+test('grammar and both conversation roles use natural clips regardless of the device-voice selection', () => {
+  const app=session(); app.get('speed').value='0.75';
+  for(const voice of ['kyoko','eddy']) {
+    app.get('voice-select').value=voice;
+    app.window.NihongoLessons.openGrammar('identity');
+    app.get('grammar-listen').onclick();
+    app.window.NihongoLessons.openConversation('greeting');
+    app.get('conversation-listen').onclick();
+    app.get('conversation-next').onclick();
+    app.get('conversation-listen').onclick();
+  }
+  assert.equal(app.speechCalls.length,6);
+  for(const {options} of app.speechCalls) {
+    assert.equal(options.voice,null);
+    assert.equal(options.preferDevice,false);
+    assert.equal(options.rate,0.75);
+  }
+  const before=app.speechStops.length;
+  app.get('voice-select').fire('change');
+  assert.equal(app.speechStops.length,before,'the unrelated voice picker cannot interrupt lesson clips');
+  app.get('speed').value='0.25'; app.get('speed').fire('change');
+  assert.deepEqual(app.rates,[0.25]);
+});
+
+test('natural-clip errors on both pages invite retry and never advertise a device fallback', () => {
+  const app=session();
+  for(const kind of ['grammar','conversation']) {
+    if(kind==='grammar') app.window.NihongoLessons.openGrammar('identity');
+    else app.window.NihongoLessons.openConversation('greeting');
+    const listen=app.get(`${kind}-listen`), status=app.get(`${kind}-audio-status`);
+    listen.onclick();
+    assert.equal(status.textContent,'Loading Natural Japanese audio…');
+    const failed=app.speechCalls.at(-1);
+    failed.options.onStart();
+    assert.equal(status.textContent,'Playing · Natural Japanese (AI voice)');
+    failed.options.onError();
+    assert.equal(status.textContent,'Natural Japanese audio could not play. Check your connection and tap Listen again.');
+    listen.onclick();
+    assert.equal(status.textContent,'Loading Natural Japanese audio…');
+    assert.equal(app.speechCalls.at(-1).text,failed.text);
+    assert.equal(app.speechCalls.at(-1).options.voice,null);
+    app.speechCalls.at(-1).options.onEnd();
+    assert.equal(status.textContent,'Ready to listen again.');
+  }
+  assert.equal(app.attempts.length,0);
+});
+
+test('natural-voice status and retry guidance are available in every interface language', () => {
+  const app=session(); app.window.NihongoLessons.openGrammar('identity');
+  const errors=new Set(), loading=new Set(), playing=new Set();
+  for(const language of ['en','my','ko','vi','zh']) {
+    app.setLanguage(language); app.get('grammar-listen').onclick();
+    loading.add(app.get('grammar-audio-status').textContent);
+    app.speechCalls.at(-1).options.onStart(); playing.add(app.get('grammar-audio-status').textContent);
+    app.speechCalls.at(-1).options.onError(); errors.add(app.get('grammar-audio-status').textContent);
+  }
+  assert.equal(loading.size,5); assert.equal(playing.size,5); assert.equal(errors.size,5);
 });

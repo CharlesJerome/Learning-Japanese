@@ -19,6 +19,7 @@ from imageio_ffmpeg import get_ffmpeg_exe
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--only-corrections', action='store_true', help='Keep existing unchanged clips, including approved samples.')
+parser.add_argument('--learning-only', action='store_true', help='Add missing grammar/conversation clips without changing other audio or existing clips.')
 args = parser.parse_args()
 torch.set_num_threads(4)
 repo = 'hexgrad/Kokoro-82M'
@@ -34,16 +35,21 @@ pipeline = KPipeline(lang_code='j', repo_id=repo, model=model)
 fixes = json.loads((SITE / 'scripts/pronunciation.json').read_text())
 js = """
 const fs=require('fs'),vm=require('vm'),c={};c.window=c;vm.createContext(c);
-for(const f of ['lessons.js','extra-lessons.js','lesson-expansion.js'])vm.runInContext(fs.readFileSync('dist/'+f,'utf8'),c);
-process.stdout.write(JSON.stringify([...c.LESSONS.flatMap(l=>l.cards.map(c=>c.speech)),...c.KANA_ROWS.flatMap(r=>[...r[1],...r[2]])]));
+for(const f of ['lessons.js','extra-lessons.js','lesson-expansion.js','learning-content.js','audio-manifest.js'])vm.runInContext(fs.readFileSync('dist/'+f,'utf8'),c);
+const learning=[...c.NIHONGO_GRAMMAR.map(l=>l.example.speech||l.example.jp),...c.NIHONGO_DIALOGUES.flatMap(l=>l.turns.map(t=>t.speech||t.jp))];
+const base=[...c.LESSONS.flatMap(l=>l.cards.map(c=>c.speech)),...c.KANA_ROWS.flatMap(r=>[...r[1],...r[2]])];
+process.stdout.write(JSON.stringify({learning,all:[...base,...learning],existing:c.NIHONGO_AUDIO.clips}));
 """
-texts = list(dict.fromkeys(json.loads(subprocess.check_output(['node', '-e', js], cwd=SITE))))
+source = json.loads(subprocess.check_output(['node', '-e', js], cwd=SITE))
+texts = list(dict.fromkeys(source['learning'] if args.learning_only else source['all']))
 out = SITE / 'dist/audio'
 out.mkdir(exist_ok=True)
-manifest, completed = {}, set()
+manifest, completed = dict(source['existing']), set()
 stats = []
 with tempfile.TemporaryDirectory() as scratch:
     for text in texts:
+        if args.learning_only and text in manifest and (SITE / 'dist' / manifest[text]).is_file():
+            continue
         kana = ''.join(chr(ord(c)-96) if '\u30a1' <= c <= '\u30f6' else c for c in text)
         raw = fixes['kana'].get(kana) or fixes['phrases'].get(text)
         canonical = kana if kana in fixes['kana'] else text
@@ -64,7 +70,7 @@ with tempfile.TemporaryDirectory() as scratch:
         subprocess.run([get_ffmpeg_exe(), '-loglevel', 'error', '-y', '-i', str(wav), '-codec:a', 'libmp3lame', '-b:a', '48k', str(target)], check=True)
         stats.append({'text': text, 'phonemes': ' '.join(r.phonemes for r in results), 'seconds': round(len(audio)/24000,3)})
         if len(stats)%20 == 0:
-            print(f'Regenerated {len(stats)} corrected clips', flush=True)
+            print(f'Generated {len(stats)} clips', flush=True)
 payload = {'model': 'Kokoro-82M v1.0', 'voice': 'jf_alpha', 'license': 'Apache-2.0', 'clips': manifest}
 (SITE / 'dist/audio-manifest.js').write_text('// AI-generated Japanese lesson audio. See AUDIO_SOURCES.md.\nwindow.NIHONGO_AUDIO='+json.dumps(payload,ensure_ascii=False,separators=(',',':'))+';\n')
 (SITE / '.sites-runtime').mkdir(exist_ok=True)

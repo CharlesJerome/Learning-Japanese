@@ -49,11 +49,10 @@
     'Recording failed. Try again or practise aloud.': ['အသံသွင်းမရပါ။ ပြန်စမ်းပါ သို့မဟုတ် အသံထွက်ပြောပါ။', '녹음하지 못했어요. 다시 시도하거나 소리 내어 연습하세요.', 'Ghi âm thất bại. Hãy thử lại hoặc luyện nói thành tiếng.', '录音失败，请重试或直接大声练习。'],
     'No audio was captured. Please try again.': ['အသံ မရရှိပါ။ ပြန်စမ်းပါ။', '녹음된 소리가 없어요. 다시 시도하세요.', 'Chưa thu được âm thanh. Hãy thử lại.', '未录到声音，请重试。'],
     'Stop recording before playing the example.': ['နမူနာ မဖွင့်ခင် အသံသွင်းတာကို ရပ်ပါ။', '예시를 재생하기 전에 녹음을 멈추세요.', 'Dừng ghi âm trước khi phát ví dụ.', '请先停止录音，再播放示范。'],
-    'Loading Japanese audio…': ['ဂျပန်အသံ ရယူနေသည်…', '일본어 음성 불러오는 중…', 'Đang tải âm thanh tiếng Nhật…', '正在加载日语音频…'],
-    'Playing Japanese audio…': ['ဂျပန်အသံ ဖွင့်နေသည်…', '일본어 음성 재생 중…', 'Đang phát tiếng Nhật…', '正在播放日语音频…'],
+    'Loading Natural Japanese audio…': ['Natural Japanese အသံ ရယူနေသည်…', 'Natural Japanese 음성 불러오는 중…', 'Đang tải âm thanh Natural Japanese…', '正在加载Natural Japanese音频…'],
+    'Playing · Natural Japanese (AI voice)': ['ဖွင့်နေသည် · Natural Japanese (AI အသံ)', '재생 중 · Natural Japanese (AI 음성)', 'Đang phát · Natural Japanese (giọng AI)', '正在播放 · Natural Japanese（AI语音）'],
     'Ready to listen again.': ['ပြန်နားထောင်နိုင်ပါပြီ။', '다시 들을 수 있어요.', 'Sẵn sàng nghe lại.', '可以再次聆听。'],
-    'Trying your device’s Japanese voice…': ['သင့်စက်ရဲ့ ဂျပန်အသံကို စမ်းနေသည်…', '기기의 일본어 음성을 시도하는 중…', 'Đang thử giọng tiếng Nhật trên thiết bị…', '正在尝试设备上的日语语音…'],
-    'Audio unavailable. Add a Japanese voice in device settings, or practise from the text.': ['အသံ မရရှိပါ။ စက်ဆက်တင်မှာ ဂျပန်အသံ ထည့်ပါ သို့မဟုတ် စာဖတ်ပြီး လေ့ကျင့်ပါ။', '음성을 사용할 수 없습니다. 기기 설정에서 일본어 음성을 추가하거나 글을 읽으며 연습하세요.', 'Không phát được âm thanh. Thêm giọng Nhật trong cài đặt thiết bị hoặc luyện theo văn bản.', '音频不可用。请在设备设置中添加日语语音，或根据文字练习。'],
+    'Natural Japanese audio could not play. Check your connection and tap Listen again.': ['Natural Japanese အသံ ဖွင့်မရပါ။ အင်တာနက်ချိတ်ဆက်မှု စစ်ပြီး နားထောင်ခလုတ်ကို ထပ်နှိပ်ပါ။', 'Natural Japanese 음성을 재생하지 못했습니다. 연결을 확인한 뒤 듣기를 다시 누르세요.', 'Không phát được âm thanh Natural Japanese. Kiểm tra kết nối rồi nhấn Nghe lần nữa.', '无法播放Natural Japanese音频。请检查网络连接，再次点击聆听按钮。'],
     'Progress could not be saved. Please retry after checking your connection.': ['တိုးတက်မှု မသိမ်းနိုင်ပါ။ ချိတ်ဆက်မှု စစ်ပြီး ပြန်စမ်းပါ။', '진도를 저장하지 못했어요. 연결을 확인한 뒤 다시 시도하세요.', 'Chưa lưu được tiến độ. Kiểm tra kết nối rồi thử lại.', '无法保存进度，请检查连接后重试。'],
     'Lessons are not available yet. Please reload the page.': ['သင်ခန်းစာတွေ မရရှိသေးပါ။ စာမျက်နှာကို ပြန်ဖွင့်ပါ။', '수업을 불러오지 못했습니다. 페이지를 새로고침하세요.', 'Chưa có bài học. Hãy tải lại trang.', '课程暂不可用，请刷新页面。']
   };
@@ -119,16 +118,15 @@
   function play(value, statusId) {
     if (pending || recorder?.state === 'recording') { message(statusId, 'Stop recording before playing the example.'); return; }
     q('conversation-recording')?.pause();
-    const voices = (window.speechSynthesis?.getVoices() || []).filter(voice => /^ja(?:[-_]|$)/i.test(voice.lang));
-    const selected = q('voice-select')?.value || '';
-    const voice = voices.find(item => item.voiceURI === selected) || voices.find(item => /\b(kyoko|eddy)\b/i.test(item.name)) || voices[0] || null;
-    message(statusId, 'Loading Japanese audio…');
-    if (!speech) { message(statusId, 'Audio unavailable. Add a Japanese voice in device settings, or practise from the text.', true); return; }
-    speech.play(value, { voice, preferDevice: Boolean(selected), rate: currentRate(),
-      onStart: () => message(statusId, 'Playing Japanese audio…'),
+    message(statusId, 'Loading Natural Japanese audio…');
+    const failed = () => message(statusId, 'Natural Japanese audio could not play. Check your connection and tap Listen again.', true);
+    if (!speech) { failed(); return; }
+    // Grammar and conversations use the published Kokoro clips exclusively.
+    // A null device voice makes a failed clip report an error instead of switching voices.
+    speech.play(value, { voice: null, preferDevice: false, rate: currentRate(),
+      onStart: () => message(statusId, 'Playing · Natural Japanese (AI voice)'),
       onEnd: () => message(statusId, 'Ready to listen again.'),
-      onFallback: () => message(statusId, 'Trying your device’s Japanese voice…'),
-      onError: () => message(statusId, 'Audio unavailable. Add a Japanese voice in device settings, or practise from the text.', true)
+      onError: failed
     });
   }
   function chooseGrammar(id) {
@@ -304,7 +302,6 @@
       else if (recorder?.state === 'recording') stopRecording();
     });
     q('speed')?.addEventListener('change', () => speech?.setRate(currentRate()));
-    q('voice-select')?.addEventListener('change', () => speech?.stop());
     window.NihongoLessons = {
       openGrammar(id) { if (!grammars().some(item => item.id === id)) return false; chooseGrammar(id); window.NihongoPractice?.navigate('grammar'); return true; },
       openConversation(id) { if (!dialogues().some(item => item.id === id)) return false; chooseConversation(id); window.NihongoPractice?.navigate('conversation'); return true; }
