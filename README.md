@@ -9,6 +9,8 @@ Japanese listening and speaking practice with English and Burmese guidance. Made
 - **Today’s practice** creates a stable daily plan of 15 distinct listening cards, combining new cards, due reviews and past mistakes. Available categories fill any shortfall. One first answer or answer reveal counts as practice; it is not a mastery score.
 - **Review my mistakes** keeps first-attempt errors until a fresh independent correct answer. Successful reviews use 1/3/7/14/30-day intervals; seeing help or correcting an earlier miss does not erase that miss.
 
+- **Grammar lessons** adds 10 original N5–N3 explanations, examples and sentence-building exercises with guidance in all five interface languages.
+- **Everyday conversations** adds five six-turn scenarios with sample replies, local recording and explicit self-practice completion. Existing natural clips play where available; new lines use an available Japanese device voice. If no Japanese voice is installed, text practice remains available.
 - 48 practice sets with 15 cards each: basic hiragana/katakana, N5/N4 practice and selected N3 phrases. Existing card keys stay stable so saved progress is not lost.
 - Listening quizzes, slower playback, Japanese voice selection, recording and self-comparison.
 - Free Kokoro Japanese AI clips are the default, with selectable Japanese device voices and automatic fallback if a clip cannot load. See [audio sources and generation](AUDIO_SOURCES.md).
@@ -32,7 +34,7 @@ Before considering the account launch fully verified, complete a real signup and
 
 `supabase/schema.sql` was already applied to the configured project; do not re-run it there. For a new project, apply it once and update the public URL/key. `supabase/validate-rls.sql` performs rollback-only isolation checks with temporary fixtures, without sending emails.
 
-Apply `supabase/learning-attempts.sql` for the daily practice and mistake-history feature. It adds the private, append-only `study_attempts` table without modifying existing progress. `supabase/validate-learning-attempts.sql` checks two-user isolation, anonymous denial and idempotent retries with rollback-only fixtures.
+`supabase/learning-attempts.sql` has been applied to the configured project for daily practice and mistake history. Apply it when setting up a different project. It adds the private, append-only `study_attempts` table without modifying existing progress. `supabase/validate-learning-attempts.sql` checks two-user isolation, anonymous denial and idempotent retries with rollback-only fixtures.
 
 ## Privacy, progress and offline use
 
