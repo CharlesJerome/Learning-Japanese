@@ -81,16 +81,36 @@ test('every published lesson and kana has a small local audio file',()=>{
  for(const text of texts){const file=c.NIHONGO_AUDIO.clips[text];assert.match(file,/^audio\/[a-f0-9]{16}\.mp3$/);const size=fs.statSync(path.join(__dirname,'../dist',file)).size;assert.ok(size>500&&size<200000,`${text}: ${size}`)}
  assert.equal(c.NIHONGO_AUDIO.clips['は'],c.NIHONGO_AUDIO.clips['ハ']);assert.equal(c.NIHONGO_AUDIO.clips['へ'],c.NIHONGO_AUDIO.clips['ヘ']);assert.notEqual(c.NIHONGO_AUDIO.clips['へ'],c.NIHONGO_AUDIO.clips['え']);
 });
-test('all grammar examples and conversation turns have published Natural Japanese clips',()=>{
+test('every learning line has its declared Koichi or retained Natural Japanese recording',()=>{
  const c={};c.window=c;vm.createContext(c);
- for(const file of ['learning-content.js','audio-manifest.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist',file),'utf8'),c);
+ for(const file of ['learning-content.js','audio-manifest.js','learning-audio-manifest.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist',file),'utf8'),c);
  assert.equal(c.NIHONGO_AUDIO.model,'Kokoro-82M v1.0');assert.equal(c.NIHONGO_AUDIO.voice,'jf_alpha');
+ const manifest=c.NIHONGO_LEARNING_AUDIO,koichi=manifest.clips,natural=manifest.fallbackClips;
+ assert.equal(manifest.provider,'ElevenLabs');assert.equal(manifest.voice,'Koichi Yashiro – Deep Cinematic Voice');
+ assert.equal(Object.keys(koichi).length,29);assert.equal(Object.keys(natural).length,10);
+ assert.equal(Object.keys(koichi).filter(text=>Object.hasOwn(natural,text)).length,0,'a sentence has only one declared provider');
  const grammar=c.NIHONGO_GRAMMAR.map(lesson=>lesson.example),turns=c.NIHONGO_DIALOGUES.flatMap(lesson=>lesson.turns);
  assert.equal(grammar.length,10);assert.equal(turns.length,30);
+ assert.ok(grammar.every(line=>koichi[line.speech||line.jp]),'all grammar examples use Koichi');
+ assert.equal(turns.filter(line=>koichi[line.speech||line.jp]).length,20);
+ assert.equal(turns.filter(line=>natural[line.speech||line.jp]).length,10);
  for(const line of [...grammar,...turns]){
-  const text=line.speech||line.jp,file=c.NIHONGO_AUDIO.clips[text];
-  assert.match(file||'',/^audio\/[a-f0-9]{16}\.mp3$/,text);
+  const text=line.speech||line.jp,file=koichi[text]||natural[text];
+  if(koichi[text]) {
+   assert.notEqual(file,c.NIHONGO_AUDIO.clips[text],'other practice retains its original audio');
+   assert.match(file,/^audio\/elevenlabs-koichi\/[a-f0-9]{16}\.mp3$/,text);
+  } else {
+   assert.equal(file,c.NIHONGO_AUDIO.clips[text],'retained lines keep their existing Natural Japanese recording');
+   assert.match(file||'',/^audio\/[a-f0-9]{16}\.mp3$/,text);
+  }
   const size=fs.statSync(path.join(__dirname,'../dist',file)).size;
-  assert.ok(size>500&&size<200000,`${text}: ${size}`);
+  assert.ok(size>500&&size<500000,`${text}: ${size}`);
  }
+});
+
+test('the dedicated lesson voice manifest loads before lesson controls and is cached as an app asset',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'../dist/index.html'),'utf8'),sw=fs.readFileSync(path.join(__dirname,'../dist/sw.js'),'utf8');
+ const manifest='learning-audio-manifest.js?v=koichi1',controls='learning-lessons.js?v=koichi1';
+ assert.ok(html.includes(manifest));assert.ok(html.indexOf(manifest)<html.indexOf(controls));
+ assert.ok(sw.includes(manifest));assert.ok(sw.includes(controls));
 });

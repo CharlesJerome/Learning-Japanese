@@ -10,10 +10,10 @@ Japanese listening and speaking practice with English and Burmese guidance. Made
 - **Review my mistakes** keeps first-attempt errors until a fresh independent correct answer. Successful reviews use 1/3/7/14/30-day intervals; seeing help or correcting an earlier miss does not erase that miss.
 
 - **Grammar lessons** adds 10 original N5–N3 explanations, examples and sentence-building exercises with guidance in all five interface languages.
-- **Everyday conversations** adds five six-turn scenarios with sample replies, local recording and explicit self-practice completion. All grammar examples and conversation lines use free Natural Japanese (Kokoro) clips, independently of the Listen & speak voice selection. If a clip cannot load, retry after checking the connection; text practice remains available.
+- **Everyday conversations** adds five six-turn scenarios with sample replies, local recording and explicit self-practice completion. All 10 grammar examples and 20 of the 30 conversation lines use Koichi Yashiro AI recordings generated with ElevenLabs. The remaining 10 conversation lines retain Natural Japanese (Kokoro); each playback control names its actual voice. These choices are independent of the Listen & speak voice selection. The Koichi recordings were generated on the Free plan and are for non-commercial use with attribution. If a clip cannot load, retry after checking the connection; text practice remains available.
 - 48 practice sets with 15 cards each: basic hiragana/katakana, N5/N4 practice and selected N3 phrases. Existing card keys stay stable so saved progress is not lost.
 - Listening quizzes, slower playback, Japanese voice selection, recording and self-comparison.
-- Free Kokoro Japanese AI clips are the default. Listen & speak also offers selectable Japanese device voices and automatic fallback if a clip cannot load. See [audio sources and generation](AUDIO_SOURCES.md).
+- Free Kokoro Japanese AI clips remain the default for Listen & speak and kana. Listen & speak also offers selectable Japanese device voices and automatic fallback if a clip cannot load. See [audio sources and generation](AUDIO_SOURCES.md).
 - English/Burmese meanings and notes, a weekly timetable and a six-month roadmap.
 - Burmese Minna no Nihongo playlist, NihonGoal, Japanese Ammo with Misa and official JLPT resources.
 - One-click light/dark theme buttons in the header and profile settings; responsive phone, tablet and desktop layouts. Existing device-based preferences remain supported until a mode is chosen.

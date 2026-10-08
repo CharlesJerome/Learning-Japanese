@@ -1,7 +1,7 @@
 'use strict';
-const CACHE='nihongo-static-v13';
+const CACHE='nihongo-static-v14';
 const BASE=new URL('./',self.location.href);
-const FILES=['index.html','style.css?v=lang2','theme.js?v=toggle2','lessons.js','extra-lessons.js','lesson-expansion.js?v=lessons1','practice-session.js?v=practice1','audio-manifest.js?v=voice3','audio-player.js?v=voice2','i18n.js?v=learning2','app.js?v=learning2','account.js?v=practice1','profile.js?v=lang2','config.js?v=accounts1','learning-store.js?v=practice1','daily-practice.js?v=practice1','daily-practice.css?v=practice1','learning-content.js?v=lessons1','learning-lessons.js?v=natural1','learning-lessons.css?v=lessons1','offline.js','vendor/supabase.js'];
+const FILES=['index.html','style.css?v=lang2','theme.js?v=toggle2','lessons.js','extra-lessons.js','lesson-expansion.js?v=lessons1','practice-session.js?v=practice1','audio-manifest.js?v=voice3','learning-audio-manifest.js?v=koichi1','audio-player.js?v=voice2','i18n.js?v=learning2','app.js?v=learning2','account.js?v=practice1','profile.js?v=lang2','config.js?v=accounts1','learning-store.js?v=practice1','daily-practice.js?v=practice1','daily-practice.css?v=practice1','learning-content.js?v=lessons1','learning-lessons.js?v=koichi1','learning-lessons.css?v=lessons1','offline.js','vendor/supabase.js'];
 const URLS=new Set(FILES.map(path=>new URL(path,BASE).href));
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll([...URLS]))));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('nihongo-static-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));

@@ -49,10 +49,15 @@
     'Recording failed. Try again or practise aloud.': ['အသံသွင်းမရပါ။ ပြန်စမ်းပါ သို့မဟုတ် အသံထွက်ပြောပါ။', '녹음하지 못했어요. 다시 시도하거나 소리 내어 연습하세요.', 'Ghi âm thất bại. Hãy thử lại hoặc luyện nói thành tiếng.', '录音失败，请重试或直接大声练习。'],
     'No audio was captured. Please try again.': ['အသံ မရရှိပါ။ ပြန်စမ်းပါ။', '녹음된 소리가 없어요. 다시 시도하세요.', 'Chưa thu được âm thanh. Hãy thử lại.', '未录到声音，请重试。'],
     'Stop recording before playing the example.': ['နမူနာ မဖွင့်ခင် အသံသွင်းတာကို ရပ်ပါ။', '예시를 재생하기 전에 녹음을 멈추세요.', 'Dừng ghi âm trước khi phát ví dụ.', '请先停止录音，再播放示范。'],
+    'Loading Koichi Japanese audio…': ['Koichi ဂျပန်အသံ ရယူနေသည်…', 'Koichi 일본어 음성 불러오는 중…', 'Đang tải giọng tiếng Nhật Koichi…', '正在加载Koichi日语音频…'],
+    'Playing · Koichi Japanese (AI voice)': ['ဖွင့်နေသည် · Koichi ဂျပန်အသံ (AI အသံ)', '재생 중 · Koichi 일본어 (AI 음성)', 'Đang phát · Koichi tiếng Nhật (giọng AI)', '正在播放 · Koichi日语（AI语音）'],
     'Loading Natural Japanese audio…': ['Natural Japanese အသံ ရယူနေသည်…', 'Natural Japanese 음성 불러오는 중…', 'Đang tải âm thanh Natural Japanese…', '正在加载Natural Japanese音频…'],
     'Playing · Natural Japanese (AI voice)': ['ဖွင့်နေသည် · Natural Japanese (AI အသံ)', '재생 중 · Natural Japanese (AI 음성)', 'Đang phát · Natural Japanese (giọng AI)', '正在播放 · Natural Japanese（AI语音）'],
+    'AI voice': ['AI အသံ', 'AI 음성', 'Giọng AI', 'AI语音'],
     'Ready to listen again.': ['ပြန်နားထောင်နိုင်ပါပြီ။', '다시 들을 수 있어요.', 'Sẵn sàng nghe lại.', '可以再次聆听。'],
+    'Koichi Japanese audio could not play. Check your connection and tap Listen again.': ['Koichi ဂျပန်အသံ ဖွင့်မရပါ။ အင်တာနက်ချိတ်ဆက်မှု စစ်ပြီး နားထောင်ခလုတ်ကို ထပ်နှိပ်ပါ။', 'Koichi 일본어 음성을 재생하지 못했습니다. 연결을 확인한 뒤 듣기를 다시 누르세요.', 'Không phát được giọng tiếng Nhật Koichi. Kiểm tra kết nối rồi nhấn Nghe lần nữa.', '无法播放Koichi日语音频。请检查网络连接，再次点击聆听按钮。'],
     'Natural Japanese audio could not play. Check your connection and tap Listen again.': ['Natural Japanese အသံ ဖွင့်မရပါ။ အင်တာနက်ချိတ်ဆက်မှု စစ်ပြီး နားထောင်ခလုတ်ကို ထပ်နှိပ်ပါ။', 'Natural Japanese 음성을 재생하지 못했습니다. 연결을 확인한 뒤 듣기를 다시 누르세요.', 'Không phát được âm thanh Natural Japanese. Kiểm tra kết nối rồi nhấn Nghe lần nữa.', '无法播放Natural Japanese音频。请检查网络连接，再次点击聆听按钮。'],
+    'Lesson audio is unavailable. Please reload the page and try again.': ['သင်ခန်းစာအသံ မရရှိပါ။ စာမျက်နှာကို ပြန်ဖွင့်ပြီး ထပ်စမ်းပါ။', '수업 음성을 사용할 수 없습니다. 페이지를 새로고침한 뒤 다시 시도하세요.', 'Âm thanh bài học chưa khả dụng. Hãy tải lại trang rồi thử lại.', '课程音频暂不可用，请刷新页面后重试。'],
     'Progress could not be saved. Please retry after checking your connection.': ['တိုးတက်မှု မသိမ်းနိုင်ပါ။ ချိတ်ဆက်မှု စစ်ပြီး ပြန်စမ်းပါ။', '진도를 저장하지 못했어요. 연결을 확인한 뒤 다시 시도하세요.', 'Chưa lưu được tiến độ. Kiểm tra kết nối rồi thử lại.', '无法保存进度，请检查连接后重试。'],
     'Lessons are not available yet. Please reload the page.': ['သင်ခန်းစာတွေ မရရှိသေးပါ။ စာမျက်နှာကို ပြန်ဖွင့်ပါ။', '수업을 불러오지 못했습니다. 페이지를 새로고침하세요.', 'Chưa có bài học. Hãy tải lại trang.', '课程暂不可用，请刷新页面。']
   };
@@ -62,6 +67,17 @@
   const local = value => typeof value === 'string' ? value : value?.[locale()] || value?.en || '';
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   const h = (key, params) => esc(t(key, params));
+  let koichiClips = {}, naturalClips = {};
+  const voiceFor = value => typeof koichiClips[value] === 'string' ? 'koichi' : typeof naturalClips[value] === 'string' ? 'natural' : null;
+  const voiceCredit = value => {
+    const voice = voiceFor(value); if (!voice) return '';
+    const credit = voice === 'koichi' ? 'Koichi Yashiro · <a href="https://elevenlabs.io" target="_blank" rel="noopener noreferrer">elevenlabs.io</a>' : 'Natural Japanese · Kokoro';
+    return `<h3 class="learning-help learning-voice-credit">${h('AI voice')}: ${credit}</h3>`;
+  };
+  const voiceMessages = {
+    koichi: { loading: 'Loading Koichi Japanese audio…', playing: 'Playing · Koichi Japanese (AI voice)', error: 'Koichi Japanese audio could not play. Check your connection and tap Listen again.' },
+    natural: { loading: 'Loading Natural Japanese audio…', playing: 'Playing · Natural Japanese (AI voice)', error: 'Natural Japanese audio could not play. Check your connection and tap Listen again.' }
+  };
   const shuffle = values => { const result = [...values]; for (let index = result.length - 1; index > 0; index--) { const other = Math.floor(Math.random() * (index + 1)); [result[index], result[other]] = [result[other], result[index]]; } return result; };
   const normalize = value => String(value).normalize('NFKC').replace(/\s+/g, '');
   const matchesAnswer = (words, answer) => normalize(words.join('')) === normalize(answer);
@@ -118,13 +134,17 @@
   function play(value, statusId) {
     if (pending || recorder?.state === 'recording') { message(statusId, 'Stop recording before playing the example.'); return; }
     q('conversation-recording')?.pause();
-    message(statusId, 'Loading Natural Japanese audio…');
-    const failed = () => message(statusId, 'Natural Japanese audio could not play. Check your connection and tap Listen again.', true);
+    const voice = voiceFor(value);
+    if (!voice) { speech?.stop(); message(statusId, 'Lesson audio is unavailable. Please reload the page and try again.', true); return; }
+    const status = voiceMessages[voice];
+    message(statusId, status.loading);
+    const failed = () => message(statusId, status.error, true);
     if (!speech) { failed(); return; }
-    // Grammar and conversations use the published Kokoro clips exclusively.
+    // Only recordings listed in the dedicated lesson manifest are eligible.
+    // Its explicit Kokoro entries are used only for lines without a Koichi clip.
     // A null device voice makes a failed clip report an error instead of switching voices.
     speech.play(value, { voice: null, preferDevice: false, rate: currentRate(),
-      onStart: () => message(statusId, 'Playing · Natural Japanese (AI voice)'),
+      onStart: () => message(statusId, status.playing),
       onEnd: () => message(statusId, 'Ready to listen again.'),
       onError: failed
     });
@@ -143,7 +163,7 @@
     const item = currentGrammar();
     if (!item) { grammarRoot.innerHTML = `<p class="panel">${h('Lessons are not available yet. Please reload the page.')}</p>`; return; }
     grammarRoot.innerHTML = `<div class="lesson-bar learning-picker"><label for="grammar-lesson">${h('Choose a grammar lesson')}</label><select id="grammar-lesson">${grammars().map(row => `<option value="${esc(row.id)}"${row.id === item.id ? ' selected' : ''}>${esc(row.level)} · ${esc(local(row.title))}</option>`).join('')}</select></div>
-      <div class="learning-grid"><article class="panel grammar-explanation"><span class="pill">${esc(item.level)}</span><h2>${esc(local(item.title))}</h2><p>${esc(local(item.explanation))}</p><h3>${h('Pattern')}</h3><p class="learning-japanese" lang="ja">${esc(item.pattern)}</p><h3>${h('Example')}</h3><p class="learning-japanese" lang="ja">${esc(item.example.jp)}</p><p class="learning-reading" lang="ja">${esc(item.example.reading)}</p><p>${esc(local(item.example.meaning))}</p><button class="secondary" id="grammar-listen">▶ ${h('Listen to the example')}</button><p class="learning-status" id="grammar-audio-status" role="status"></p></article>
+      <div class="learning-grid"><article class="panel grammar-explanation"><span class="pill">${esc(item.level)}</span><h2>${esc(local(item.title))}</h2><p>${esc(local(item.explanation))}</p><h3>${h('Pattern')}</h3><p class="learning-japanese" lang="ja">${esc(item.pattern)}</p><h3>${h('Example')}</h3><p class="learning-japanese" lang="ja">${esc(item.example.jp)}</p><p class="learning-reading" lang="ja">${esc(item.example.reading)}</p><p>${esc(local(item.example.meaning))}</p><button class="secondary" id="grammar-listen">▶ ${h('Listen to the example')}</button>${voiceCredit(item.example.speech || item.example.jp)}<p class="learning-status" id="grammar-audio-status" role="status"></p></article>
       <article class="panel sentence-builder"><h2>${h('Build the sentence')}</h2><p id="grammar-history-summary" class="learning-help"></p><p>${esc(local(item.exercise.prompt))}</p><p class="learning-help">${h('Tap words in order. Tap a chosen word to remove it.')}</p><h3 id="sentence-label">${h('Your sentence')}</h3><div id="sentence-chosen" class="sentence-tokens chosen-tokens" role="group" aria-labelledby="sentence-label"></div><h3 id="word-bank-label">${h('Word bank')}</h3><div id="sentence-bank" class="sentence-tokens" role="group" aria-labelledby="word-bank-label"></div><div class="learning-actions"><button id="sentence-check" class="primary">${h('Check sentence')}</button><button id="sentence-retry" class="secondary">${h('Try a fresh attempt')}</button><button id="sentence-reveal" class="text-button">${h('Show correct sentence')}</button></div><p class="learning-status" id="sentence-feedback" role="status">${h(grammar.feedback)}</p><p id="sentence-answer" class="learning-japanese" lang="ja"${grammar.revealed ? '' : ' hidden'}>${esc(item.exercise.answer)}</p><p class="learning-status" id="grammar-save-status" role="status"></p></article></div>`;
     q('grammar-lesson').onchange = event => chooseGrammar(event.target.value);
     q('grammar-listen').onclick = () => play(item.example.speech || item.example.jp, 'grammar-audio-status');
@@ -247,7 +267,7 @@
     const isYou = turn.role === 'you';
     conversationRoot.innerHTML = `<div class="lesson-bar learning-picker"><label for="conversation-lesson">${h('Choose a conversation')}</label><select id="conversation-lesson">${dialogues().map(row => `<option value="${esc(row.id)}"${row.id === item.id ? ' selected' : ''}>${esc(row.level)} · ${esc(local(row.title))}</option>`).join('')}</select></div>
       <article class="panel conversation-card"><div class="learning-card-heading"><span class="pill">${esc(item.level)}</span><span class="learning-help">${h('Turn {current} of {total}', { current: conversation.turn + 1, total: item.turns.length })}</span></div><h2>${esc(local(item.title))}</h2><p>${esc(local(item.goal))}</p><p id="conversation-history-summary" class="learning-help"></p>
-      ${conversation.completed ? `<div class="conversation-done"><h3>${h('Conversation self-practised')}</h3><p>${h('This is self-practice, not a pronunciation score.')}</p><button id="conversation-restart" class="primary">${h('Practise the conversation again')}</button></div>` : `<div class="conversation-turn ${isYou ? 'your-turn' : 'partner-turn'}"><h3>${h(isYou ? 'Your turn' : 'Partner')}</h3><p class="learning-help">${h(isYou ? 'Say a reply aloud. You can record it and compare it with the sample.' : 'Read or listen, then continue to your reply.')}</p><p class="conversation-meaning">${esc(local(turn.meaning))}</p><div id="conversation-japanese"${conversation.showText ? '' : ' hidden'}><p class="learning-japanese" lang="ja">${esc(turn.jp)}</p><p class="learning-reading" lang="ja">${esc(turn.reading)}</p></div><div class="learning-actions"><button id="conversation-listen" class="secondary">▶ ${h(isYou ? 'Listen to the sample reply' : 'Listen to your partner')}</button><button id="conversation-toggle" class="text-button" aria-expanded="${conversation.showText}" aria-controls="conversation-japanese">${h(conversation.showText ? 'Hide Japanese text' : 'Show Japanese text')}</button></div><p id="conversation-audio-status" class="learning-status" role="status"></p>
+      ${conversation.completed ? `<div class="conversation-done"><h3>${h('Conversation self-practised')}</h3><p>${h('This is self-practice, not a pronunciation score.')}</p><button id="conversation-restart" class="primary">${h('Practise the conversation again')}</button></div>` : `<div class="conversation-turn ${isYou ? 'your-turn' : 'partner-turn'}"><h3>${h(isYou ? 'Your turn' : 'Partner')}</h3><p class="learning-help">${h(isYou ? 'Say a reply aloud. You can record it and compare it with the sample.' : 'Read or listen, then continue to your reply.')}</p><p class="conversation-meaning">${esc(local(turn.meaning))}</p><div id="conversation-japanese"${conversation.showText ? '' : ' hidden'}><p class="learning-japanese" lang="ja">${esc(turn.jp)}</p><p class="learning-reading" lang="ja">${esc(turn.reading)}</p></div><div class="learning-actions"><button id="conversation-listen" class="secondary">▶ ${h(isYou ? 'Listen to the sample reply' : 'Listen to your partner')}</button><button id="conversation-toggle" class="text-button" aria-expanded="${conversation.showText}" aria-controls="conversation-japanese">${h(conversation.showText ? 'Hide Japanese text' : 'Show Japanese text')}</button></div>${voiceCredit(turn.speech || turn.jp)}<p id="conversation-audio-status" class="learning-status" role="status"></p>
       ${isYou ? `<div class="conversation-record-box"><button id="conversation-record" class="record-button">${h('Record my reply')}</button><p class="learning-help">${h('Your recording stays in this tab and is never uploaded. Changing the turn clears it.')}</p><p id="conversation-record-status" class="learning-status" role="status"></p><audio id="conversation-recording" controls aria-label="${h('Listen to your recording')}"${recordingURL ? ` src="${esc(recordingURL)}"` : ' hidden'}></audio></div>` : ''}
       <button id="conversation-next" class="primary">${h(isYou ? conversation.turn === item.turns.length - 1 ? 'Finish conversation' : 'I said this aloud' : 'Next turn')}</button></div>`}<p id="conversation-save-status" class="learning-status" role="status"></p></article>`;
     q('conversation-lesson').onchange = event => chooseConversation(event.target.value);
@@ -280,7 +300,9 @@
   function init() {
     if (initialized) return; initialized = true;
     grammarRoot = q('grammar-view'); conversationRoot = q('conversation-view');
-    if (window.NihongoSpeech) speech = new window.NihongoSpeech({ clips: window.NIHONGO_AUDIO?.clips || {} });
+    koichiClips = window.NIHONGO_LEARNING_AUDIO?.clips || {};
+    naturalClips = window.NIHONGO_LEARNING_AUDIO?.fallbackClips || {};
+    if (window.NihongoSpeech) speech = new window.NihongoSpeech({ clips: { ...naturalClips, ...koichiClips } });
     chooseGrammar(grammars()[0]?.id); chooseConversation(dialogues()[0]?.id);
     if (!grammars().length) renderGrammar(); if (!dialogues().length) renderConversation();
     window.addEventListener('practiceviewchange', event => {

@@ -1,0 +1,56 @@
+// Grammar and Everyday conversations only. See AUDIO_SOURCES.md for usage terms.
+window.NIHONGO_LEARNING_AUDIO = {
+  "provider": "ElevenLabs",
+  "voice": "Koichi Yashiro – Deep Cinematic Voice",
+  "model": "Eleven v4",
+  "generatedDateRange": [
+    "2026-10-07",
+    "2026-10-08"
+  ],
+  "usage": "Non-commercial use only; ElevenLabs Free plan attribution required. See AUDIO_SOURCES.md.",
+  "clips": {
+    "私は学生です。": "audio/elevenlabs-koichi/672ded26ea3a72ec.mp3",
+    "あれは友達のかばんです。": "audio/elevenlabs-koichi/c916d20507a80e55.mp3",
+    "家で日本語の歌を聞きます。": "audio/elevenlabs-koichi/9ea3ce2c5563c8a6.mp3",
+    "机の上に青いノートがあります。": "audio/elevenlabs-koichi/10f3849899e76a7c.mp3",
+    "もう一度言ってください。": "audio/elevenlabs-koichi/668b43650a514956.mp3",
+    "日本語を話すことができます。": "audio/elevenlabs-koichi/6fc23489a82326b1.mp3",
+    "日本に行ったことがあります。": "audio/elevenlabs-koichi/8605f0a5485ace84.mp3",
+    "今月は毎日、音読するつもりです。": "audio/elevenlabs-koichi/5244125bb2294878.mp3",
+    "忘れないように、毎日復習しています。": "audio/elevenlabs-koichi/85b29c43c80beb04.mp3",
+    "練習すればするほど、自信がつきます。": "audio/elevenlabs-koichi/dcf84c0bf83f280c.mp3",
+    "初めまして。私は田中です。": "audio/elevenlabs-koichi/3affcddace8d4bfc.mp3",
+    "初めまして。私はチャールズです。": "audio/elevenlabs-koichi/51547cbe12b617cd.mp3",
+    "日本語を勉強していますか。": "audio/elevenlabs-koichi/9ca2c7465c607351.mp3",
+    "日本語を勉強しています。": "audio/elevenlabs-koichi/17cabce226096896.mp3",
+    "よろしくお願いします。": "audio/elevenlabs-koichi/f45d7ffa6c147b35.mp3",
+    "こちらこそ、よろしくお願いします。": "audio/elevenlabs-koichi/a5d269b84a33d7c1.mp3",
+    "いらっしゃいませ。何名様ですか。": "audio/elevenlabs-koichi/59c04122e4ebd637.mp3",
+    "一人です。": "audio/elevenlabs-koichi/5845b0bb26dc742b.mp3",
+    "ご注文は何になさいますか。": "audio/elevenlabs-koichi/83c37591d7ea1ab3.mp3",
+    "コーヒーを一つお願いします。": "audio/elevenlabs-koichi/12b39fd630c9782b.mp3",
+    "ほかに何かいかがですか。": "audio/elevenlabs-koichi/c45f508fb481e15a.mp3",
+    "お水もお願いします。": "audio/elevenlabs-koichi/c98d1e85673e2f7f.mp3",
+    "どこへ行きたいですか。": "audio/elevenlabs-koichi/3724157a03eb4382.mp3",
+    "駅はどこですか。": "audio/elevenlabs-koichi/ce4ca053973b0ffc.mp3",
+    "この道をまっすぐ行ってください。": "audio/elevenlabs-koichi/3b3debc25f324c8b.mp3",
+    "駅は近いですか。": "audio/elevenlabs-koichi/b967cdb8eb1cc327.mp3",
+    "はい、歩いて五分ぐらいです。": "audio/elevenlabs-koichi/76bc56ae446a7fd9.mp3",
+    "ありがとうございます。": "audio/elevenlabs-koichi/1749b2e403ed4869.mp3",
+    "いらっしゃいませ。": "audio/elevenlabs-koichi/6001f93c73acdb78.mp3"
+  },
+  "fallbackClips": {
+    "このノートはいくらですか。": "audio/95a30e170b2f3338.mp3",
+    "三百円です。": "audio/5d4bfb660c51a445.mp3",
+    "これをください。": "audio/01bebd5f7811750b.mp3",
+    "袋は要りますか。": "audio/d04536441bbc60b9.mp3",
+    "いいえ、要りません。ありがとうございます。": "audio/d57b872400e6e7e1.mp3",
+    "この短い文を読んでください。": "audio/c64784c56772714a.mp3",
+    "はい。この短い文を読んでください。": "audio/6a48019ce09e78f0.mp3",
+    "「短い」はどういう意味ですか。": "audio/7542b01e90f9d8bd.mp3",
+    "「長くない」という意味です。": "audio/6b5ee04b0e82cb08.mp3",
+    "分かりました。ありがとうございます。": "audio/7af03e22e150440e.mp3"
+  },
+  "fallbackProvider": "Kokoro",
+  "fallbackVoice": "jf_alpha"
+};
